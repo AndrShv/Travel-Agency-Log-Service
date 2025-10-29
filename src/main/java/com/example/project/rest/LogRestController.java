@@ -1,11 +1,10 @@
 package com.example.project.rest;
 
-import com.example.project.dto.LogEntityDto;
 import com.example.project.entity.LogEntity;
 import com.example.project.enums.EventType;
 import com.example.project.enums.ServiceType;
 import com.example.project.event.LogEvent;
-import com.example.project.service.LogService;
+import com.example.project.service.LogServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,41 +17,41 @@ import java.util.UUID;
 @RequestMapping("/api/logs")
 public class LogRestController {
 
-    private final LogService logService;
+    private final LogServiceImpl logServiceImpl;
 
     @PostMapping
     public ResponseEntity<LogEntity> createLog(@RequestBody LogEvent dto) {
-        return ResponseEntity.ok(logService.saveLog(dto));
+        return ResponseEntity.ok(logServiceImpl.saveLog(dto));
     }
 
     @GetMapping
     public List<LogEntity> getAllLogs() {
-        return logService.getAllLogs();
+        return logServiceImpl.getAllLogs();
     }
 
     @GetMapping("/{id}")
     public LogEntity getLogById(@PathVariable UUID id) {
-        return logService.getLogById(id);
+        return logServiceImpl.getLogById(id);
     }
 
     @GetMapping("/user/{userId}")
     public List<LogEntity> getLogsByUser(@PathVariable String userId) {
-        return logService.getLogsByUser(userId);
+        return logServiceImpl.getLogsByUser(userId);
     }
 
     @GetMapping("/event/{eventType}")
     public List<LogEntity> getLogsByEvent(@PathVariable EventType eventType) {
-        return logService.getLogsByEventType(eventType);
+        return logServiceImpl.getLogsByEventType(eventType);
     }
 
     @GetMapping("/service/{serviceType}")
     public List<LogEntity> getLogsByService(@PathVariable ServiceType serviceType) {
-        return logService.getLogsByService(serviceType);
+        return logServiceImpl.getLogsByService(serviceType);
     }
 
     @DeleteMapping
     public ResponseEntity<Void> deleteAllLogs() {
-        logService.deleteAllLogs();
+        logServiceImpl.deleteAllLogs();
         return ResponseEntity.noContent().build();
     }
 }
