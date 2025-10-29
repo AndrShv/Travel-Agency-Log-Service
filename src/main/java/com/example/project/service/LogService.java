@@ -1,17 +1,16 @@
 package com.example.project.service;
 
 
-import com.example.project.dto.LogEntityDto;
 import com.example.project.entity.LogEntity;
 import com.example.project.enums.EventType;
 import com.example.project.enums.ServiceType;
+import com.example.project.event.LogEvent;
 import com.example.project.mapper.LogMapper;
 import com.example.project.repository.LogRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,10 +22,11 @@ public class LogService {
     private final LogRepository logRepository;
     private final LogMapper logMapper;
 
-    public LogEntity saveLog(LogEntityDto dto) {
+    public LogEntity saveLog(LogEvent dto) {
         log.info("📥 Получено событие: {} от сервиса {}", dto.getEventType(), dto.getServiceType());
 
-        LogEntity entity = logMapper.toEntity(dto);
+        LogEntity entity = logMapper.toEntityFromEvent(dto);
+
         LogEntity saved = logRepository.save(entity);
         log.info("✅ Лог сохранён: ID={}, Type={}, User={}", saved.getId(), saved.getEventType(), saved.getUserId());
         return saved;

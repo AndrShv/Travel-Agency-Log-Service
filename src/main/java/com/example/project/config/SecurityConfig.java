@@ -3,7 +3,9 @@ package com.example.project.config;
 
 import com.example.project.jwt.JwtFilter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.context.annotation.Bean;
+import org.springframework.amqp.support.converter.MessageConverter;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
@@ -29,6 +31,11 @@ public class SecurityConfig {
 
         return http.build();
     }
+    @Bean
+    public MessageConverter jsonMessageConverter() {
+        return new Jackson2JsonMessageConverter();
+    }
+
 }
 
 

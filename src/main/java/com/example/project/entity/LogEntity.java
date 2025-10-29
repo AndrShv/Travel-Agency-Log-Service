@@ -34,7 +34,7 @@ public class LogEntity {
     @Column(name = "service_type", nullable = false)
     private ServiceType serviceType;
 
-    @Column(columnDefinition = "jsonb", name = "details")
+    @Column(name = "details", nullable = false, length = 255)
     private String details;
 
 

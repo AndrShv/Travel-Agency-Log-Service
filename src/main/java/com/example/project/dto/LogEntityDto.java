@@ -10,11 +10,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.UUID;
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class LogEntityDto {
+    private UUID id;
 
     @NotNull
     @NotBlank(message = "Event type cannot be null or blank")

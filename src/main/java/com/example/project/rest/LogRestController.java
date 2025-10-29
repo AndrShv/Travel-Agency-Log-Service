@@ -4,6 +4,7 @@ import com.example.project.dto.LogEntityDto;
 import com.example.project.entity.LogEntity;
 import com.example.project.enums.EventType;
 import com.example.project.enums.ServiceType;
+import com.example.project.event.LogEvent;
 import com.example.project.service.LogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -20,7 +21,7 @@ public class LogRestController {
     private final LogService logService;
 
     @PostMapping
-    public ResponseEntity<LogEntity> createLog(@RequestBody LogEntityDto dto) {
+    public ResponseEntity<LogEntity> createLog(@RequestBody LogEvent dto) {
         return ResponseEntity.ok(logService.saveLog(dto));
     }
 
