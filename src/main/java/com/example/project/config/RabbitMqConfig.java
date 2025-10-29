@@ -65,8 +65,8 @@ public class RabbitMqConfig  {
         return new Queue("log.travel.agency.queue", true);
     }
 
-    // --- Bindings ---
 
+    // --- Bindings ---
     @Bean
     public Binding authBinding(Queue authQueue, TopicExchange authExchange) {
         return BindingBuilder

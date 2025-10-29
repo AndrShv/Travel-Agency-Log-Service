@@ -17,7 +17,7 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class LogService {
+public class LogServiceImpl {
 
     private final LogRepository logRepository;
     private final LogMapper logMapper;
