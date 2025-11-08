@@ -24,7 +24,7 @@ public class LogEntity {
     private UUID id;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "tour_type", nullable = false, length = 50)
+    @Column(name = "event_type", nullable = false, length = 50)
     private EventType eventType;
 
     @Column(name = "user_id", nullable = false)
