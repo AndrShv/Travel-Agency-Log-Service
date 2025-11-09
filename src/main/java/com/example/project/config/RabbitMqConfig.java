@@ -1,11 +1,6 @@
 package com.example.project.config;
 
-
-
-import org.springframework.amqp.core.Binding;
-import org.springframework.amqp.core.BindingBuilder;
-import org.springframework.amqp.core.Queue;
-import org.springframework.amqp.core.TopicExchange;
+import org.springframework.amqp.core.*;
 import org.springframework.amqp.rabbit.connection.CachingConnectionFactory;
 import org.springframework.amqp.rabbit.connection.ConnectionFactory;
 import org.springframework.amqp.rabbit.core.RabbitAdmin;
@@ -14,31 +9,40 @@ import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
 @Configuration
-public class RabbitMqConfig  {
+public class RabbitMqConfig {
 
-    @Value("${home.queue.name}")
-    private String queueName;
+    @Value("${spring.rabbitmq.host:rabbitmq}")
+    private String host;
 
-    @Value("${spring.rabbitmq.username}")
+    @Value("${spring.rabbitmq.port:5672}")
+    private int port;
+
+    @Value("${spring.rabbitmq.username:guest}")
     private String username;
 
-    @Value("${spring.rabbitmq.password}")
+    @Value("${spring.rabbitmq.password:guest}")
     private String password;
 
     @Bean
     public ConnectionFactory connectionFactory() {
-        CachingConnectionFactory factory = new CachingConnectionFactory("localhost");
+        String host = System.getenv().getOrDefault("SPRING_RABBITMQ_HOST", "rabbitmq");
+        int port = Integer.parseInt(System.getenv().getOrDefault("SPRING_RABBITMQ_PORT", "5672"));
+        String username = System.getenv().getOrDefault("SPRING_RABBITMQ_USERNAME", "guest");
+        String password = System.getenv().getOrDefault("SPRING_RABBITMQ_PASSWORD", "guest");
+
+        CachingConnectionFactory factory = new CachingConnectionFactory(host, port);
         factory.setUsername(username);
         factory.setPassword(password);
         return factory;
     }
 
+
     @Bean
     public RabbitAdmin rabbitAdmin(ConnectionFactory connectionFactory) {
         return new RabbitAdmin(connectionFactory);
     }
-
 
     @Bean
     public Jackson2JsonMessageConverter jsonMessageConverter() {
@@ -51,32 +55,68 @@ public class RabbitMqConfig  {
         template.setMessageConverter(jsonMessageConverter());
         return template;
     }
+
     // --- Exchanges ---
+    @Bean
+    public TopicExchange logExchange() {
+        return new TopicExchange("log.exchange", true, false);
+    }
+
+    @Bean
+    public TopicExchange homeExchange() {
+        return new TopicExchange("home.exchange", true, false);
+    }
 
     @Bean
     public TopicExchange authExchange() {
-        return new TopicExchange("log.exchange");
+        return new TopicExchange("auth.exchange", true, false);
     }
 
     // --- Queues ---
-
     @Bean
-    public Queue authQueue() {
+    public Queue logQueue() {
         return new Queue("log.travel.agency.queue", true);
     }
 
-    // --- Bindings ---
-
     @Bean
-    public Binding authBinding(Queue authQueue, TopicExchange authExchange) {
-        return BindingBuilder
-                .bind(authQueue)
-                .to(authExchange)
-                .with("log.#");
+    public Queue homeQueue() {
+        return new Queue("home.travel.agency.queue", true);
     }
 
+    @Bean
+    public Queue authQueue() {
+        return new Queue("auth.travel.agency.queue", true);
+    }
 
+    // --- Bindings ---
+    @Bean
+    public Binding bindingLog(Queue logQueue, TopicExchange logExchange) {
+        return BindingBuilder.bind(logQueue).to(logExchange).with("log.#");
+    }
+
+    @Bean
+    public Binding bindingHome(Queue homeQueue, TopicExchange homeExchange) {
+        return BindingBuilder.bind(homeQueue).to(homeExchange).with("home.#");
+    }
+
+    @Bean
+    public Binding bindingAuth(Queue authQueue, TopicExchange authExchange) {
+        return BindingBuilder.bind(authQueue).to(authExchange).with("auth.#");
+    }
+
+    // --- Declarables ---
+    @Bean
+    public Declarables rabbitDeclarables() {
+        return new Declarables(
+                logExchange(),
+                homeExchange(),
+                authExchange(),
+                logQueue(),
+                homeQueue(),
+                authQueue(),
+                bindingLog(logQueue(), logExchange()),
+                bindingHome(homeQueue(), homeExchange()),
+                bindingAuth(authQueue(), authExchange())
+        );
+    }
 }
-
-
-

@@ -1,7 +1,7 @@
 package com.example.project.consumer;
 
 import com.example.project.event.LogEvent;
-import com.example.project.service.LogService;
+import com.example.project.service.LogServiceImpl;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Service;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class LogConsumer {
 
-    private final LogService logService;
+    private final LogServiceImpl logServiceImpl;
 
     @RabbitListener(queues = "log.travel.agency.queue")
     public void handleEvent(LogEvent event) {
@@ -21,6 +21,6 @@ public class LogConsumer {
         System.out.println("Service Type: " + event.getServiceType());
         System.out.println("Details: " + event.getDetails());
 
-        logService.saveLog(event);
+        logServiceImpl.saveLog(event);
     }
 }
