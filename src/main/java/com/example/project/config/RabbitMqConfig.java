@@ -25,29 +25,30 @@ public class RabbitMqConfig {
     @Value("${spring.rabbitmq.password:guest}")
     private String password;
 
-
-    // --- ConnectionFactory ---
     @Bean
     public ConnectionFactory connectionFactory() {
+        String host = System.getenv().getOrDefault("SPRING_RABBITMQ_HOST", "rabbitmq");
+        int port = Integer.parseInt(System.getenv().getOrDefault("SPRING_RABBITMQ_PORT", "5672"));
+        String username = System.getenv().getOrDefault("SPRING_RABBITMQ_USERNAME", "guest");
+        String password = System.getenv().getOrDefault("SPRING_RABBITMQ_PASSWORD", "guest");
+
         CachingConnectionFactory factory = new CachingConnectionFactory(host, port);
         factory.setUsername(username);
         factory.setPassword(password);
         return factory;
     }
 
-    // --- RabbitAdmin для автоматического создания очередей, exchange и binding ---
+
     @Bean
     public RabbitAdmin rabbitAdmin(ConnectionFactory connectionFactory) {
         return new RabbitAdmin(connectionFactory);
     }
 
-    // --- Converter для JSON сообщений ---
     @Bean
     public Jackson2JsonMessageConverter jsonMessageConverter() {
         return new Jackson2JsonMessageConverter();
     }
 
-    // --- RabbitTemplate ---
     @Bean
     public RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
@@ -55,41 +56,39 @@ public class RabbitMqConfig {
         return template;
     }
 
-    // --- Exchange ---
+    // --- Exchanges ---
     @Bean
     public TopicExchange logExchange() {
         return new TopicExchange("log.exchange", true, false);
     }
+
     @Bean
     public TopicExchange homeExchange() {
         return new TopicExchange("home.exchange", true, false);
     }
+
     @Bean
     public TopicExchange authExchange() {
         return new TopicExchange("auth.exchange", true, false);
     }
 
-
-    // --- Queue ---
+    // --- Queues ---
     @Bean
     public Queue logQueue() {
         return new Queue("log.travel.agency.queue", true);
     }
-    @Bean
-    public Queue authQueue() {
-        return new Queue("auth.travel.agency.queue", true);
-    }
+
     @Bean
     public Queue homeQueue() {
         return new Queue("home.travel.agency.queue", true);
     }
 
-    // --- Binding ---
     @Bean
-    public Binding bindingAuth(Queue authQueue, TopicExchange authExchange) {
-        return BindingBuilder.bind(authQueue).to(authExchange).with("auth.#");
+    public Queue authQueue() {
+        return new Queue("auth.travel.agency.queue", true);
     }
 
+    // --- Bindings ---
     @Bean
     public Binding bindingLog(Queue logQueue, TopicExchange logExchange) {
         return BindingBuilder.bind(logQueue).to(logExchange).with("log.#");
@@ -100,19 +99,24 @@ public class RabbitMqConfig {
         return BindingBuilder.bind(homeQueue).to(homeExchange).with("home.#");
     }
 
+    @Bean
+    public Binding bindingAuth(Queue authQueue, TopicExchange authExchange) {
+        return BindingBuilder.bind(authQueue).to(authExchange).with("auth.#");
+    }
+
     // --- Declarables ---
     @Bean
     public Declarables rabbitDeclarables() {
         return new Declarables(
-                authExchange(),
                 logExchange(),
                 homeExchange(),
+                authExchange(),
+                logQueue(),
                 homeQueue(),
                 authQueue(),
-                logQueue(),
+                bindingLog(logQueue(), logExchange()),
                 bindingHome(homeQueue(), homeExchange()),
-                bindingAuth(authQueue(), authExchange()),
-                bindingLog(logQueue(), logExchange())
+                bindingAuth(authQueue(), authExchange())
         );
     }
 }
