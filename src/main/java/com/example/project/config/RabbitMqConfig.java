@@ -13,32 +13,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class RabbitMqConfig {
 
-    @Value("${spring.rabbitmq.host:rabbitmq}")
-    private String host;
-
-    @Value("${spring.rabbitmq.port:5672}")
-    private int port;
-
-    @Value("${spring.rabbitmq.username:guest}")
-    private String username;
-
-    @Value("${spring.rabbitmq.password:guest}")
-    private String password;
-
-    @Bean
-    public ConnectionFactory connectionFactory() {
-        String host = System.getenv().getOrDefault("SPRING_RABBITMQ_HOST", "rabbitmq");
-        int port = Integer.parseInt(System.getenv().getOrDefault("SPRING_RABBITMQ_PORT", "5672"));
-        String username = System.getenv().getOrDefault("SPRING_RABBITMQ_USERNAME", "guest");
-        String password = System.getenv().getOrDefault("SPRING_RABBITMQ_PASSWORD", "guest");
-
-        CachingConnectionFactory factory = new CachingConnectionFactory(host, port);
-        factory.setUsername(username);
-        factory.setPassword(password);
-        return factory;
-    }
-
-
     @Bean
     public RabbitAdmin rabbitAdmin(ConnectionFactory connectionFactory) {
         return new RabbitAdmin(connectionFactory);
@@ -54,6 +28,18 @@ public class RabbitMqConfig {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(jsonMessageConverter());
         return template;
+    }
+
+    @Bean
+    public ConnectionFactory connectionFactory(
+            @Value("${spring.rabbitmq.host:rabbitmq}") String host,
+            @Value("${spring.rabbitmq.port:5672}") int port,
+            @Value("${spring.rabbitmq.username:guest}") String username,
+            @Value("${spring.rabbitmq.password:guest}") String password) {
+        CachingConnectionFactory factory = new CachingConnectionFactory(host, port);
+        factory.setUsername(username);
+        factory.setPassword(password);
+        return factory;
     }
 
     // --- Exchanges ---
