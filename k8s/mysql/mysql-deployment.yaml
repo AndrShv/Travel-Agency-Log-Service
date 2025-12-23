@@ -20,7 +20,7 @@ spec:
             - name: MYSQL_ROOT_PASSWORD
               value: "1111"
             - name: MYSQL_DATABASE
-              value: homeservice
+              value: logservice
           ports:
             - containerPort: 3306
           volumeMounts:

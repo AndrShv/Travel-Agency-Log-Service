@@ -1,35 +1,12 @@
-apiVersion: apps/v1
-kind: Deployment
+apiVersion: v1
+kind: Service
 metadata:
-  name: log-service
+  name: log-service-1-0
 spec:
-  replicas: 1
   selector:
-    matchLabels:
-      app: log-service
-  template:
-    metadata:
-      labels:
-        app: log-service
-    spec:
-      containers:
-        - name: log-service
-          image: log-service:latest
-          imagePullPolicy: IfNotPresent
-          ports:
-            - containerPort: 8083
-          env:
-            - name: SPRING_DATASOURCE_URL
-              value: jdbc:mysql://mysql:3306/logservice
-            - name: SPRING_DATASOURCE_USERNAME
-              value: root
-            - name: SPRING_DATASOURCE_PASSWORD
-              value: "1111"
-            - name: SPRING_RABBITMQ_HOST
-              value: rabbitmq
-            - name: SPRING_RABBITMQ_PORT
-              value: "5672"
-            - name: SPRING_RABBITMQ_USERNAME
-              value: guest
-            - name: SPRING_RABBITMQ_PASSWORD
-              value: guest
+    app: log-service-1-0
+  ports:
+    - protocol: TCP
+      port: 8083
+      targetPort: 8083
+  type: ClusterIP
